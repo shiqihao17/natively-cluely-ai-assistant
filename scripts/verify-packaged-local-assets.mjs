@@ -42,8 +42,11 @@ const REQUIRED_MODEL_FILES = [
 // Required dependency directories in node_modules.
 const REQUIRED_PACKAGE_DIRS = [
   'node_modules/@huggingface/transformers',
+  'node_modules/@img/colour',
+  'node_modules/detect-libc',
   'node_modules/onnxruntime-common',
   'node_modules/onnxruntime-node',
+  'node_modules/semver',
 ];
 
 // Required asarUnpack globs (kept as a single source of truth for the
@@ -64,6 +67,9 @@ const REQUIRED_ASARUNPACK_GLOBS = [
   '**/node_modules/sqlite-vec-*/**',
   '**/node_modules/sharp/**',
   '**/node_modules/@img/sharp*/**',
+  '**/node_modules/@img/colour/**',
+  '**/node_modules/detect-libc/**',
+  '**/node_modules/semver/**',
 ];
 
 // Required built worker scripts (only checked after build:electron has run).

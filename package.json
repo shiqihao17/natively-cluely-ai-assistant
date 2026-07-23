@@ -1,6 +1,6 @@
 {
   "name": "natively",
-  "version": "2.8.4",
+  "version": "2.8.4-zh.1",
   "main": "dist-electron/electron/main.js",
   "description": "Natively is a meeting notes app that uses AI to generate notes from your meetings.",
   "scripts": {
@@ -118,6 +118,9 @@
       "**/node_modules/sqlite-vec-*/**",
       "**/node_modules/sharp/**",
       "**/node_modules/@img/sharp*/**",
+      "**/node_modules/@img/colour/**",
+      "**/node_modules/detect-libc/**",
+      "**/node_modules/semver/**",
       "**/node_modules/@napi-rs/**",
       "**/node_modules/@huggingface/transformers/**",
       "**/node_modules/@huggingface/jinja/**",
@@ -145,6 +148,7 @@
     ],
     "mac": {
       "category": "public.app-category.productivity",
+      "artifactName": "${productName}-${version}-${arch}.${ext}",
       "target": [
         {
           "target": "zip",
@@ -217,7 +221,7 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "Natively-AI-assistant",
+        "owner": "shiqihao17",
         "repo": "natively-cluely-ai-assistant",
         "releaseType": "release"
       }
