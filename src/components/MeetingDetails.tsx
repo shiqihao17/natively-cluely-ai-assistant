@@ -1,11 +1,12 @@
 import React, { useState, useRef, useEffect, useId } from 'react';
-import { useT } from '../i18n';
+import { useLanguage, useT } from '../i18n';
 import { useResolvedTheme } from '../hooks/useResolvedTheme';
 import { ArrowLeft, Search, Mail, Link, ChevronDown, Play, ArrowUp, Copy, Check, MoreHorizontal, Settings, ArrowRight, RefreshCw, Info, Eye, EyeOff, History, Pencil, X, ChevronRight } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { genMessageId } from '../utils/messageId';
 import { mapLanguageForPrism, isBlockCode } from '../utils/prismLanguage';
 import { registerPrismLanguages } from '../utils/registerPrismLanguages';
+import { localeForLanguage, type AppLanguage } from '../lib/locale';
 import MeetingChatOverlay from './MeetingChatOverlay';
 import EditableTextBlock from './EditableTextBlock';
 import NativelyLogo from './icon.png';
@@ -16,9 +17,13 @@ import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
 registerPrismLanguages();
 
-const formatTime = (ms: number) => {
+const formatTime = (ms: number, lang: AppLanguage) => {
     const date = new Date(ms);
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }).toLowerCase();
+    return date.toLocaleTimeString(localeForLanguage(lang), {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: lang === 'en',
+    }).toLowerCase();
 };
 
 const formatDuration = (ms: number) => {
@@ -651,6 +656,7 @@ const UsageInteraction: React.FC<{
     id: string;
     staggerDelay: number;
 }> = ({ interaction, id, staggerDelay }) => {
+    const { lang } = useLanguage();
     const reduce = useReducedMotion();
     const firstView = !seenInteractionIds.has(id);
     useEffect(() => { seenInteractionIds.add(id); }, [id]);
@@ -675,7 +681,7 @@ const UsageInteraction: React.FC<{
                         {interaction.question}
                     </motion.div>
                     <span className="mt-1 pr-1 text-[11px] text-text-tertiary select-none cursor-default opacity-0 translate-y-1 group-hover/q:opacity-100 group-hover/q:translate-y-0 transition-all duration-[160ms] ease-out">
-                        {formatTime(interaction.timestamp)}
+                        {formatTime(interaction.timestamp, lang)}
                     </span>
                 </div>
             )}
@@ -699,7 +705,7 @@ const UsageInteraction: React.FC<{
                         {/* Answer action bar — bottom-left, revealed on hover/focus-within */}
                         <div className="flex items-center gap-2 mt-2 opacity-0 translate-y-1 [@media(hover:hover)]:group-hover/a:opacity-100 [@media(hover:hover)]:group-hover/a:translate-y-0 group-focus-within/a:opacity-100 group-focus-within/a:translate-y-0 [@media(hover:none)]:opacity-100 transition-all duration-[160ms] ease-out select-none">
                             <AnswerCopyButton text={answerPlain} />
-                            <span className="text-[11px] text-text-tertiary cursor-default">{formatTime(interaction.timestamp)}</span>
+                            <span className="text-[11px] text-text-tertiary cursor-default">{formatTime(interaction.timestamp, lang)}</span>
                         </div>
                     </div>
                 </motion.div>
@@ -857,7 +863,7 @@ interface MeetingDetailsProps {
 }
 
 const MeetingDetails: React.FC<MeetingDetailsProps> = ({ meeting: initialMeeting }) => {
-    const t = useT();
+    const { t, lang } = useLanguage();
     const isLight = useResolvedTheme() === 'light';
     // We need local state for the meeting object to reflect optimistic updates
     const [meeting, setMeeting] = useState<Meeting>(initialMeeting);
@@ -1068,7 +1074,7 @@ ${meeting.detailedSummary.keyPoints?.map(item => `- ${item}`).join('\n') || 'Non
                 `.trim();
             }
         } else if (activeTab === 'transcript' && meeting.transcript) {
-            textToCopy = meeting.transcript.map(t => `[${formatTime(t.timestamp)}] ${resolveSpeakerName(t.speaker)}: ${t.text}`).join('\n');
+            textToCopy = meeting.transcript.map(t => `[${formatTime(t.timestamp, lang)}] ${resolveSpeakerName(t.speaker)}: ${t.text}`).join('\n');
         } else if (activeTab === 'usage' && meeting.usage) {
             textToCopy = meeting.usage.map(u => `Q: ${u.question || ''}\nA: ${u.answer || ''}`).join('\n\n');
         }
@@ -1158,7 +1164,7 @@ ${meeting.detailedSummary.keyPoints?.map(item => `- ${item}`).join('\n') || 'Non
                         <div className="w-full pr-4">
                             {/* Date formatting could be improved to use meeting.date if it's an ISO string */}
                             <div className="text-xs text-text-tertiary font-medium mb-1">
-                                {new Date(meeting.date).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}
+                                {new Date(meeting.date).toLocaleDateString(localeForLanguage(lang), { weekday: 'long', month: 'short', day: 'numeric' })}
                             </div>
 
                             {/* Editable Title */}
@@ -1910,7 +1916,7 @@ ${meeting.detailedSummary.keyPoints?.map(item => `- ${item}`).join('\n') || 'Non
                                                     <span className="text-xs font-semibold text-text-secondary">
                                                         {resolveSpeakerName(entry.speaker)}
                                                     </span>
-                                                    <span className="text-xs text-text-tertiary font-mono">{entry.timestamp ? formatTime(entry.timestamp) : '0:00'}</span>
+                                                    <span className="text-xs text-text-tertiary font-mono">{entry.timestamp ? formatTime(entry.timestamp, lang) : '0:00'}</span>
                                                 </div>
                                                 <p className="text-text-secondary text-[15px] leading-relaxed transition-colors select-text cursor-text">{entry.text}</p>
                                             </div>

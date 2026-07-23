@@ -45,9 +45,9 @@ module.exports = {
         },
       },
       fontFamily: {
-        sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica", "Arial", "sans-serif"],
-        celeb: ["CelebMF", "sans-serif"],
-        "celeb-light": ["CelebMFLight", "sans-serif"]
+        sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "Roboto", "Helvetica", "Arial", "sans-serif"],
+        celeb: ["CelebMF", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "sans-serif"],
+        "celeb-light": ["CelebMFLight", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "sans-serif"]
       },
       transitionTimingFunction: {
         "apple-ease": "cubic-bezier(0.25, 1, 0.5, 1)",

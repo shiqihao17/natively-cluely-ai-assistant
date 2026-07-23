@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useT } from '../i18n';
+import { useLanguage } from '../i18n';
 import { ToggleLeft, ToggleRight, Search, Calendar, ArrowRight, ArrowLeft, MoreHorizontal, Globe, Clock, ChevronRight, Settings, LayoutGrid, RefreshCw, Eye, EyeOff, Ghost, Plus, Mail, Link as LinkIcon, ChevronDown, Trash2, Bell, Check, Download, DownloadCloud, CheckCircle, AlertCircle, User, UserSearch, Sparkles, ArrowUpRight } from 'lucide-react';
 import { generateMeetingPDF } from '../utils/pdfGenerator';
 import icon from "./icon.png";
@@ -15,6 +15,7 @@ import { analytics } from '../lib/analytics/analytics.service'; // Added analyti
 import { useShortcuts } from '../hooks/useShortcuts';
 import { useResolvedTheme } from '../hooks/useResolvedTheme';
 import { isMac } from '../utils/platformUtils';
+import { localeForLanguage, type AppLanguage } from '../lib/locale';
 import WindowControls from './WindowControls';
 import { emitOrchestratorEvent, setUserState as setOrchestratorUserState } from './onboarding/OrchestratedToasterHost';
 
@@ -56,8 +57,8 @@ interface LauncherProps {
 }
 
 // Helper to format date groups
-const getGroupLabel = (dateStr: string) => {
-    if (dateStr === "Today") return "Today"; // Backward compatibility
+const getGroupLabel = (dateStr: string, lang: AppLanguage, t: (text: string) => string) => {
+    if (dateStr === "Today") return t("Today"); // Backward compatibility
 
     const date = new Date(dateStr);
     const now = new Date();
@@ -67,21 +68,25 @@ const getGroupLabel = (dateStr: string) => {
 
     const checkDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
-    if (checkDate.getTime() === today.getTime()) return "Today";
-    if (checkDate.getTime() === yesterday.getTime()) return "Yesterday";
+    if (checkDate.getTime() === today.getTime()) return t("Today");
+    if (checkDate.getTime() === yesterday.getTime()) return t("Yesterday");
 
-    return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    return date.toLocaleDateString(localeForLanguage(lang), { weekday: 'short', month: 'short', day: 'numeric' });
 };
 
 // Helper to format time (e.g. 3:14pm)
-const formatTime = (dateStr: string) => {
-    if (dateStr === "Today") return "Just now"; // Legacy
+const formatTime = (dateStr: string, lang: AppLanguage, t: (text: string) => string) => {
+    if (dateStr === "Today") return t("Just now"); // Legacy
     const date = new Date(dateStr);
-    return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }).toLowerCase();
+    return date.toLocaleTimeString(localeForLanguage(lang), {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: lang === 'en',
+    }).toLowerCase();
 };
 
 const Launcher: React.FC<LauncherProps> = ({ onStartMeeting, onOpenSettings, onOpenProfile, onOpenModes, onPageChange, ollamaPullStatus = 'idle', ollamaPullPercent = 0, ollamaPullMessage = '' }) => {
-    const t = useT();
+    const { t, lang } = useLanguage();
     const [meetings, setMeetings] = useState<Meeting[]>([]);
     const [isDetectable, setIsDetectable] = useState(false);
     const [isMeetingActive, setIsMeetingActive] = useState(false);
@@ -295,7 +300,7 @@ const Launcher: React.FC<LauncherProps> = ({ onStartMeeting, onOpenSettings, onO
 
     // Group meetings
     const groupedMeetings = meetings.reduce((acc, meeting) => {
-        const label = getGroupLabel(meeting.date);
+        const label = getGroupLabel(meeting.date, lang, t);
         if (!acc[label]) acc[label] = [];
         acc[label].push(meeting);
         return acc;
@@ -305,12 +310,16 @@ const Launcher: React.FC<LauncherProps> = ({ onStartMeeting, onOpenSettings, onO
     // but JS object key order isn't guaranteed. We can use a Map or just known keys.)
     // Simple sort for keys:
     const sortedGroups = Object.keys(groupedMeetings).sort((a, b) => {
-        if (a === 'Today') return -1;
-        if (b === 'Today') return 1;
-        if (a === 'Yesterday') return -1;
-        if (b === 'Yesterday') return 1;
-        // Approximation for others: parse date
-        return new Date(b).getTime() - new Date(a).getTime();
+        const todayLabel = t('Today');
+        const yesterdayLabel = t('Yesterday');
+        if (a === todayLabel) return -1;
+        if (b === todayLabel) return 1;
+        if (a === yesterdayLabel) return -1;
+        if (b === yesterdayLabel) return 1;
+        // The meetings API already returns newest-first. Keeping equal-ranked
+        // localized labels stable avoids reparsing display text such as
+        // "7月23日周四" back into a Date.
+        return 0;
     });
 
 
@@ -1170,7 +1179,7 @@ const Launcher: React.FC<LauncherProps> = ({ onStartMeeting, onOpenSettings, onO
 
                                                                         {/* Time Text (Should fade out on hover) */}
                                                                         <span className="text-[13px] text-text-secondary font-medium min-w-[60px] text-right transition-all duration-200 ease-out group-hover:opacity-0 group-hover:translate-x-2 delayed-hover-exit">
-                                                                            {formatTime(m.date)}
+                                                                            {formatTime(m.date, lang, t)}
                                                                         </span>
                                                                     </>
                                                                 )}

@@ -32,6 +32,12 @@ import {
     getDefaultOverlayOpacity,
 } from '../lib/overlayAppearance';
 import { getMeetingInterfaceTheme, setMeetingInterfaceTheme, type MeetingInterfaceTheme } from '../lib/meetingInterfaceTheme';
+import {
+    languageNativeName,
+    languagePreferenceLabel,
+    localeForLanguage,
+    type LanguagePreference,
+} from '../lib/locale';
 import { KeyRecorder } from './ui/KeyRecorder';
 import { ProfileVisualizer, PremiumUpgradeModal } from '../premium';
 import icon from './icon.png';
@@ -369,7 +375,21 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
     initialHasNativelyKey = false,
 }) => {
     const isLight = useResolvedTheme() === 'light';
-    const { t, lang, setLang } = useLanguage();
+    const { t, lang, preference, setLang } = useLanguage();
+    const interfaceLanguageOptions = useMemo<Array<{ code: LanguagePreference; label: string }>>(
+        () => [
+            { code: 'system', label: languagePreferenceLabel('system', lang, t('Follow system')) },
+            { code: 'en', label: languageNativeName('en') },
+            { code: 'zh', label: languageNativeName('zh') },
+            { code: 'ja', label: languageNativeName('ja') },
+            { code: 'es', label: languageNativeName('es') },
+            { code: 'ru', label: languageNativeName('ru') },
+        ],
+        [lang, t],
+    );
+    const selectedInterfaceLanguageLabel =
+        interfaceLanguageOptions.find((option) => option.code === preference)?.label
+        ?? languageNativeName(lang);
     const [activeTab, setActiveTab] = useState(initialTab);
 
     // Sync active tab when modal opens
@@ -1626,44 +1646,36 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                         </div>
                                                         <div>
                                                             <h3 className="text-sm font-bold text-text-primary">{t('Language')}</h3>
-                                                            <p className="text-xs text-text-secondary mt-0.5">{t('Interface language for Natively')}</p>
+                                                            <p className="text-xs text-text-secondary mt-0.5">
+                                                                {t('Controls menus and buttons only. Speech recognition and AI response languages are configured separately.')}
+                                                            </p>
                                                         </div>
                                                     </div>
 
                                                     <div className="relative" ref={langDropdownRef}>
                                                         <button
                                                             onClick={() => setIsLangDropdownOpen(!isLangDropdownOpen)}
-                                                            className="bg-bg-component hover:bg-bg-elevated border border-border-subtle text-text-primary px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-2 min-w-[110px] justify-between"
+                                                            className="bg-bg-component hover:bg-bg-elevated border border-border-subtle text-text-primary px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-2 min-w-[150px] justify-between"
                                                         >
                                                             <span className="text-ellipsis overflow-hidden whitespace-nowrap">
-                                                                {lang === 'en' && t('English')}
-                                                                {lang === 'ru' && t('Russian')}
-                                                                {lang === 'zh' && t('Chinese')}
-                                                                {lang === 'ja' && t('Japanese')}
-                                                                {lang === 'es' && t('Spanish')}
+                                                                {selectedInterfaceLanguageLabel}
                                                             </span>
                                                             <ChevronDown size={12} className={`shrink-0 transition-transform ${isLangDropdownOpen ? 'rotate-180' : ''}`} />
                                                         </button>
 
                                                         {isLangDropdownOpen && (
                                                             <div className="absolute right-0 top-full mt-1 min-w-full w-max bg-bg-elevated border border-border-subtle rounded-lg shadow-xl overflow-hidden z-20 p-1 animated fadeIn select-none">
-                                                                {[
-                                                                    { code: 'en' as const, label: t('English') },
-                                                                    { code: 'ru' as const, label: t('Russian') },
-                                                                    { code: 'zh' as const, label: t('Chinese') },
-                                                                    { code: 'ja' as const, label: t('Japanese') },
-                                                                    { code: 'es' as const, label: t('Spanish') },
-                                                                ].map((option) => (
+                                                                {interfaceLanguageOptions.map((option) => (
                                                                     <button
                                                                         key={option.code}
                                                                         onClick={() => {
                                                                             setLang(option.code);
                                                                             setIsLangDropdownOpen(false);
                                                                         }}
-                                                                        className={`w-full text-left px-2 py-1.5 rounded-md text-xs flex items-center gap-2 transition-colors ${lang === option.code ? 'text-text-primary bg-bg-item-active/50' : 'text-text-secondary hover:bg-bg-input hover:text-text-primary'}`}
+                                                                        className={`w-full text-left px-2 py-1.5 rounded-md text-xs flex items-center gap-2 transition-colors ${preference === option.code ? 'text-text-primary bg-bg-item-active/50' : 'text-text-secondary hover:bg-bg-input hover:text-text-primary'}`}
                                                                     >
-                                                                        {lang === option.code && <Check size={12} className="text-text-primary" />}
-                                                                        <span className={lang === option.code ? 'text-text-primary' : 'text-text-secondary'}>{option.label}</span>
+                                                                        {preference === option.code && <Check size={12} className="text-text-primary" />}
+                                                                        <span className={preference === option.code ? 'text-text-primary' : 'text-text-secondary'}>{option.label}</span>
                                                                     </button>
                                                                 ))}
                                                             </div>
@@ -2047,7 +2059,9 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                             className="bg-bg-component hover:bg-bg-elevated border border-border-subtle text-text-primary px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-2 min-w-[110px] justify-between"
                                                         >
                                                             <span className="capitalize text-ellipsis overflow-hidden whitespace-nowrap flex items-center gap-1">
-                                                                {aiResponseLanguage === 'auto' ? t('Auto') : aiResponseLanguage}
+                                                                {aiResponseLanguage === 'auto'
+                                                                    ? t('Auto')
+                                                                    : t(availableAiLanguages.find((option) => option.code === aiResponseLanguage)?.label ?? aiResponseLanguage)}
                                                             </span>
                                                             <ChevronDown size={12} className={`shrink-0 transition-transform ${isAiLangDropdownOpen ? 'rotate-180' : ''}`} />
                                                         </button>
@@ -2067,7 +2081,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                                         {option.code === 'auto' ? (
                                                                             <span className="font-medium">{t('Auto')}</span>
                                                                         ) : (
-                                                                            <span className="font-medium">{option.label}</span>
+                                                                            <span className="font-medium">{t(option.label)}</span>
                                                                         )}
                                                                     </button>
                                                                 ))}
@@ -2745,7 +2759,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                 value={selectedSttGroup}
                                                 options={languageGroups.map(g => ({
                                                     deviceId: g,
-                                                    label: g,
+                                                    label: t(g),
                                                     kind: 'audioinput' as MediaDeviceKind,
                                                     groupId: '',
                                                     toJSON: () => ({})
@@ -2761,7 +2775,10 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                         label={t("Accent / Region")}
                                                         icon={<MapPin size={14} />}
                                                         value={recognitionLanguage}
-                                                        options={currentGroupVariants}
+                                                        options={currentGroupVariants.map((option) => ({
+                                                            ...option,
+                                                            label: t(option.label),
+                                                        }))}
                                                         onChange={handleLanguageChange}
                                                         placeholder={t("Select Region")}
                                                     />
@@ -3093,13 +3110,13 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                                     chipLabel = m > 0 ? `${t('in')} ${h}h ${m}m` : `${t('in')} ${h}h`;
                                                                 } else if (isToday) chipLabel = t('Today');
                                                                 else if (isTomorrow) chipLabel = t('Tomorrow');
-                                                                else chipLabel = start.toLocaleDateString([], { weekday: 'short' });
+                                                                else chipLabel = start.toLocaleDateString(localeForLanguage(lang), { weekday: 'short' });
 
-                                                                const timeRange = `${start.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} – ${end.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+                                                                const timeRange = `${start.toLocaleTimeString(localeForLanguage(lang), { hour: 'numeric', minute: '2-digit' })} – ${end.toLocaleTimeString(localeForLanguage(lang), { hour: 'numeric', minute: '2-digit' })}`;
 
                                                                 // Boarding-pass style date stub
                                                                 const dayNum = start.getDate();
-                                                                const monthAbbrev = start.toLocaleDateString([], { month: 'short' }).toUpperCase();
+                                                                const monthAbbrev = start.toLocaleDateString(localeForLanguage(lang), { month: 'short' }).toUpperCase();
 
                                                                 // Provider detection
                                                                 let provider: string | null = null;
