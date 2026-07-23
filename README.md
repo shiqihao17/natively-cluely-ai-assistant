@@ -8,15 +8,37 @@
 [简体中文](README.md) | [English](README.en.md)
 
 [![License](https://img.shields.io/badge/许可证-个人及非商业使用-blue?style=flat-square)](LICENSE)
-[![Platform](https://img.shields.io/badge/平台-macOS%20%7C%20Windows-blueviolet?style=flat-square)](https://github.com/Natively-AI-assistant/natively-cluely-ai-assistant/releases)
+[![Platform](https://img.shields.io/badge/当前安装包-macOS%20Apple%20芯片-blueviolet?style=flat-square)](https://github.com/shiqihao17/natively-cluely-ai-assistant/releases)
 [![Electron](https://img.shields.io/badge/Electron-桌面应用-47848F?style=flat-square&logo=electron&logoColor=white)](https://www.electronjs.org/)
 [![Language](https://img.shields.io/badge/界面-简体中文-red?style=flat-square)](#中文本地化)
+
+<p>
+  <a href="https://github.com/shiqihao17/natively-cluely-ai-assistant/releases/latest/download/Natively-2.8.4-zh.1-arm64.dmg">
+    <img src="https://img.shields.io/badge/直接下载-macOS%20Apple%20芯片%20DMG-007AFF?style=for-the-badge&logo=apple&logoColor=white" alt="下载 macOS Apple 芯片 DMG">
+  </a>
+  <a href="https://github.com/shiqihao17/natively-cluely-ai-assistant/releases/latest/download/Natively-2.8.4-zh.1-arm64.zip">
+    <img src="https://img.shields.io/badge/备用下载-macOS%20Apple%20芯片%20ZIP-555555?style=for-the-badge&logo=apple&logoColor=white" alt="下载 macOS Apple 芯片 ZIP">
+  </a>
+</p>
+
+**当前可直接下载版本：`v2.8.4-zh.1`，适用于 Apple M1/M2/M3/M4/M5 系列 Mac。**
+
+[查看全部版本与安装说明](https://github.com/shiqihao17/natively-cluely-ai-assistant/releases)
 </div>
 
 > [!IMPORTANT]
 > 本项目是基于 Natively 的个人、非商业中文本地化分支，并非 Natively 官方中文版。
 >
 > **This project is based on Natively, originally developed by Natively AI Private Limited.**
+
+## 下载安装
+
+1. 点击页面顶部的 **“直接下载 macOS Apple 芯片 DMG”**。
+2. 打开下载的 DMG，将 `Natively.app` 拖入“应用程序”文件夹。
+3. 首次启动时，如果 macOS 提示无法验证开发者，请在 Finder 中右键点击 Natively，选择“打开”并再次确认。
+
+> [!NOTE]
+> 当前安装包适用于 Apple 芯片 Mac，尚未经过 Apple 公证。Intel Mac 和 Windows 安装包暂未提供。
 
 ## 项目简介
 

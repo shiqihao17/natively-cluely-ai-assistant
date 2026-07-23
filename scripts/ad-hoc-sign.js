@@ -226,4 +226,18 @@ exports.default = async function (context) {
             }
         }
     }
+
+    // ── Step 2c: Re-seal the outer app after changing nested signatures ──
+    // Re-signing a .node file changes a resource covered by the top-level
+    // CodeResources seal. Sign the bundle again without --deep so the updated
+    // nested signatures are preserved and the outer seal is regenerated.
+    console.log('[Ad-Hoc Signing] Re-sealing the application after native module signing...');
+    try {
+        execSync(`codesign --force ${hardenedOpt}--entitlements "${entitlementsPath}" --sign - "${appPath}"`, { stdio: 'inherit' });
+        execSync(`codesign --verify --deep --strict --verbose=2 "${appPath}"`, { stdio: 'inherit' });
+        console.log('[Ad-Hoc Signing] Application signature verified successfully.');
+    } catch (error) {
+        console.error('[Ad-Hoc Signing] Failed to re-seal or verify the application:', error);
+        throw error;
+    }
 };
