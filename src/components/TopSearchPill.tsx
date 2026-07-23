@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { useT } from '../i18n';
+import { useLanguage } from '../i18n';
 import { createPortal } from 'react-dom';
 import { Search, Sparkles, FileText } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useResolvedTheme } from '../hooks/useResolvedTheme';
+import { localeForLanguage, type AppLanguage } from '../lib/locale';
 
 // ============================================
 // Types
@@ -51,7 +52,7 @@ function fuzzyMatch(text: string, query: string): boolean {
     return false;
 }
 
-function searchMeetings(meetings: Meeting[], query: string): SearchResult[] {
+function searchMeetings(meetings: Meeting[], query: string, lang: AppLanguage): SearchResult[] {
     if (!query.trim()) return [];
 
     const results: SearchResult[] = [];
@@ -70,7 +71,7 @@ function searchMeetings(meetings: Meeting[], query: string): SearchResult[] {
                 id: meeting.id,
                 type: 'meeting',
                 title: meeting.title,
-                subtitle: new Date(meeting.date).toLocaleDateString('en-US', {
+                subtitle: new Date(meeting.date).toLocaleDateString(localeForLanguage(lang), {
                     month: 'short',
                     day: 'numeric'
                 }),
@@ -96,7 +97,7 @@ const TopSearchPill: React.FC<TopSearchPillProps> = ({
     onExpansionChange
 }) => {
     const isLight = useResolvedTheme() === 'light';
-    const t = useT();
+    const { t, lang } = useLanguage();
     const [state, setState] = useState<PillState>('idle');
     const [query, setQuery] = useState('');
     const [selectedIndex, setSelectedIndex] = useState(-1);
@@ -112,8 +113,8 @@ const TopSearchPill: React.FC<TopSearchPillProps> = ({
     // Compute results
     const sessionResults = useMemo(() => {
         if (state !== 'results' || !query.trim()) return [];
-        return searchMeetings(meetings, query);
-    }, [meetings, query, state]);
+        return searchMeetings(meetings, query, lang);
+    }, [lang, meetings, query, state]);
 
     // Total selectable items: 2 (Explore section) + sessions
     const totalItems = 2 + sessionResults.length;

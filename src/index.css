@@ -20,7 +20,7 @@
 
 :root {
   /* System Fonts - SF Pro */
-  --font-system: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  --font-system: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
 
   /* --- SEMANTIC TOKEN SYSTEM (DEFAULT: DARK) --- */
   /* Reference Image Matching */
@@ -99,6 +99,19 @@
   --btn-primary-disabled-border: rgba(30, 64, 175, 0.3); /* blue-800/30 */
   --btn-primary-disabled-text: rgba(96, 165, 250, 0.4); /* blue-400/40 */
   --btn-primary-shadow-color: rgba(30, 58, 138, 0.3); /* blue-900/30 */
+}
+
+/* Prefer native Simplified Chinese glyphs and metrics when the interface is
+   Chinese. The brand display fonts contain Latin glyphs only; letting them
+   participate in mixed Chinese headings produces inconsistent baselines. */
+html[data-locale='zh'] {
+  --font-system: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+html[data-locale='zh'] .font-celeb,
+html[data-locale='zh'] .font-celeb-light {
+  font-family: var(--font-system);
+  letter-spacing: 0;
 }
 
 [data-theme='light'] {
